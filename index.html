@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description"
+        content="Stack Runner 3D - Collect matching boxes, build the tallest stack, beat your high score!">
+    <meta name="theme-color" content="#0f0c29">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Stack Runner 3D</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="favicon.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="ui-layer">
+            <!-- HUD -->
+            <div class="hud">
+                <div class="score-box">
+                    <div class="score-label">Level</div>
+                    <div class="score-value" id="level-display">1</div>
+                </div>
+                <div class="score-box combo-box">
+                    <div class="score-label">Combo</div>
+                    <div class="score-value" id="combo-display"></div>
+                </div>
+                <div class="score-box">
+                    <div class="score-label">Stack</div>
+                    <div class="score-value" id="stack-count">1</div>
+                </div>
+                <div class="score-box">
+                    <div class="score-label">Score</div>
+                    <div class="score-value" id="score-display">0</div>
+                </div>
+            </div>
+
+            <!-- Pause Button (for mobile) -->
+            <button class="pause-btn" onclick="pauseGame()">⏸</button>
+
+            <!-- Main Menu -->
+            <div id="main-menu" class="menu-screen">
+                <div class="logo-anim">
+                    <h1>STACK RUNNER</h1>
+                    <div class="logo-sub">3D</div>
+                </div>
+                <p class="subtitle">Match colors. Build your stack. Beat your best!</p>
+                <p class="best-score-display" id="menu-best-score"></p>
+
+                <div class="menu-buttons">
+                    <button class="btn-start" onclick="startGame()">PLAY NOW</button>
+                    <button class="btn-shop" onclick="openShop()">🛒 SHOP</button>
+                </div>
+
+                <div class="controls-hint">
+                    <span><span class="key">←</span> <span class="key">→</span> to Move</span>
+                    <span>Match your <b>top color</b> to grow!</span>
+                </div>
+            </div>
+
+            <!-- Game Over Screen -->
+            <div id="game-over" class="menu-screen hidden">
+                <h1>GAME OVER</h1>
+                <p class="subtitle" id="final-score">Score: 0</p>
+
+                <div id="new-record" class="new-record-badge" style="display:none;">
+                    ⭐ NEW RECORD! ⭐
+                </div>
+
+                <div class="stats-container">
+                    <div class="stat-item">
+                        <span class="stat-value" id="stats-distance">0</span>
+                        <span class="stat-label">Distance</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="stats-boxes">0</span>
+                        <span class="stat-label">Boxes</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="stats-time">0:00</span>
+                        <span class="stat-label">Time</span>
+                    </div>
+                </div>
+
+                <p class="best-score-small" id="best-score">Best: 0</p>
+
+                <button class="btn-start" onclick="resetGame()">TRY AGAIN</button>
+            </div>
+
+            <!-- Win Screen -->
+            <div id="win-screen" class="menu-screen hidden">
+                <h1>🏆 ALL LEVELS COMPLETE!</h1>
+                <p class="subtitle" id="win-score">Amazing Stack!</p>
+                <div class="new-record-badge">
+                    ⭐ CHAMPION! ⭐
+                </div>
+                <button class="btn-start" onclick="nextLevel()">PLAY AGAIN</button>
+            </div>
+
+            <!-- Tutorial Layer -->
+            <div id="tutorial-layer" class="menu-screen hidden" style="background: transparent; pointer-events: none;">
+                <div class="tutorial-hand">👇</div>
+                <div class="tutorial-text">
+                    <p>Swipe or Arrow Keys</p>
+                    <p><b>TO MOVE</b></p>
+                </div>
+            </div>
+
+            <!-- Pause Overlay -->
+            <div id="pause-overlay" class="menu-screen hidden">
+                <h1>⏸️ PAUSED</h1>
+                <p class="subtitle">Press Space or Tap to Resume</p>
+                <button class="btn-start" onclick="resumeGame()">▶️ RESUME</button>
+            </div>
+
+            <!-- Shop Modal -->
+            <div id="shop-modal" class="menu-screen hidden">
+                <div class="shop-container">
+                    <h2>🛒 SKIN SHOP</h2>
+                    <p class="shop-subtitle">Coming Soon!</p>
+
+                    <div class="shop-items">
+                        <div class="shop-item locked">
+                            <div class="shop-item-preview"
+                                style="background: linear-gradient(135deg, #e74c3c, #c0392b);"></div>
+                            <span class="shop-item-name">Fire Theme</span>
+                            <span class="shop-item-price">🔒 Level 5</span>
+                        </div>
+                        <div class="shop-item locked">
+                            <div class="shop-item-preview"
+                                style="background: linear-gradient(135deg, #9b59b6, #8e44ad);"></div>
+                            <span class="shop-item-name">Galaxy Theme</span>
+                            <span class="shop-item-price">🔒 Level 10</span>
+                        </div>
+                        <div class="shop-item locked">
+                            <div class="shop-item-preview"
+                                style="background: linear-gradient(135deg, #1abc9c, #16a085);"></div>
+                            <span class="shop-item-name">Ocean Theme</span>
+                            <span class="shop-item-price">🔒 Level 15</span>
+                        </div>
+                    </div>
+
+                    <button class="btn-close" onclick="closeShop()">✕ CLOSE</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="game.js"></script>
+    <script>
+        // Simple Anti-Copy / Anti-Inspect Protection
+        document.addEventListener('contextmenu', event => event.preventDefault()); // Disable Right Click
+
+        document.onkeydown = function (e) {
+            // Disable F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U
+            if (event.keyCode == 123) {
+                return false;
+            }
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) {
+                return false;
+            }
+            if (e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) {
+                return false;
+            }
+            if (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) {
+                return false;
+            }
+        }
+    </script>
+</body>
+
+</html>
+
+</html>

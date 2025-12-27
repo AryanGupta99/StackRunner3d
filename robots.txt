@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+
+# Disallow inspecting asset directories directly if you had them
+Disallow: /assets/
+Disallow: /src/
+
+# Prevent AI scrapers (optional)
+User-agent: GPTBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /

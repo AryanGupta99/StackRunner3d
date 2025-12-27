@@ -1,0 +1,24 @@
+# Netlify Configuration for Production Security
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # Prevent clickjacking / embedding on other sites
+    X-Frame-Options = "DENY"
+    
+    # Protect against XSS attacks
+    X-Content-Type-Options = "nosniff"
+    X-XSS-Protection = "1; mode=block"
+    
+    # HSTS (Force HTTPS)
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
+    
+    # Referrer Policy
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    
+    # Permissions Policy (Disable unused features)
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+    # Basic CSP (Content Security Policy) - Allow Google Fonts, Analytics, Ads
+    # Adjust this if you add specific ad networks later!
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://www.google-analytics.com; connect-src 'self' https://www.google-analytics.com;"
